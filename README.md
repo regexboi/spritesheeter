@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Spritesheeter
 
-## Getting Started
+Spritesheeter is a Next.js app for creating animation spritesheets with Gemini (Nano Banana Pro), iterating with targeted edit prompts and painted masks, then splitting frames and rendering GIF previews.
 
-First, run the development server:
+## Features
+
+- Character source step:
+  - Upload a reference character image
+  - Or generate one with Gemini (`gemini-3-pro-image-preview`)
+  - Optional background removal with Gemini
+- Spritesheet generation step:
+  - Prompt-based animation generation from reference character
+  - Configurable rows, columns, frame width, frame height
+  - Strict output normalization to requested grid size
+- Edit step:
+  - Iterative edit prompts
+  - Optional mask painting to localize edits
+  - Undo via in-session version history
+- Export step:
+  - Split spritesheet into individual PNG frames with row/column-major ordering
+  - Render GIF preview via `ffmpeg-static`
+
+## Stack
+
+- Next.js 16 + React 19 + TypeScript
+- Gemini API via official `@google/genai` SDK (raw model calls)
+- `sharp` for image sizing/extraction
+- `ffmpeg-static` for GIF generation
+
+## Setup
+
+1. Install dependencies:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+If your pnpm setup blocks dependency scripts, approve required builds:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm approve-builds
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Configure environment:
 
-## Learn More
+```bash
+cp .env.example .env.local
+```
 
-To learn more about Next.js, take a look at the following resources:
+Set `GEMINI_API_KEY` in `.env.local`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Run development server:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm dev
+```
 
-## Deploy on Vercel
+4. Open [http://localhost:3000](http://localhost:3000)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## API Routes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `POST /api/gemini/character`
+- `POST /api/gemini/background-remove`
+- `POST /api/gemini/spritesheet`
+- `POST /api/gemini/edit`
+- `POST /api/spritesheet/split`
+- `POST /api/spritesheet/gif`
+
+## Notes
+
+- The app uses direct Gemini model calls for image generation/edit workflows to keep full control over multimodal request payloads and mask-assisted editing prompts.
+- Generated assets are currently session-local (client state), not persisted to a database.
+- GIF rendering prefers `ffmpeg-static` but automatically falls back to system `ffmpeg` when the packaged binary is missing.
+- If you see `spawn ... ffmpeg ENOENT`, install `ffmpeg` on the host or set `FFMPEG_PATH` in `.env.local`.
