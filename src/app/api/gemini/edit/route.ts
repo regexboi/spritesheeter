@@ -17,6 +17,7 @@ interface EditSpritesheetRequestBody {
   spritesheetDataUrl?: string;
   editPrompt?: string;
   maskDataUrl?: string;
+  model?: string;
   rows?: number;
   columns?: number;
   frameWidth?: number;
@@ -26,6 +27,7 @@ interface EditSpritesheetRequestBody {
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as EditSpritesheetRequestBody;
+    const model = body.model?.trim();
 
     if (!body.spritesheetDataUrl) {
       return NextResponse.json(
@@ -69,6 +71,7 @@ export async function POST(request: Request) {
       ),
       userPrompt: `Apply this spritesheet edit request:\n${editPrompt}`,
       images: parts,
+      model,
       aspectRatio: nearestAspectRatio(totalWidth, totalHeight),
       imageSize: "2K",
       temperature: 0.55,

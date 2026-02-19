@@ -15,7 +15,7 @@ const jetBrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Spritesheeter",
   description:
-    "Generate consistent spritesheets and GIF previews with Gemini Nano Banana Pro.",
+    "Generate spritesheets with Gemini, store revisions in Cloudflare R2, and export GIF previews.",
 };
 
 export default function RootLayout({

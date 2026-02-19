@@ -20,6 +20,7 @@ interface SpritesheetRequestBody {
   referenceImageDataUrl?: string;
   animationPrompt?: string;
   styleNotes?: string;
+  model?: string;
   rows?: number;
   columns?: number;
   frameWidth?: number;
@@ -29,6 +30,7 @@ interface SpritesheetRequestBody {
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as SpritesheetRequestBody;
+    const model = body.model?.trim();
 
     const animationPrompt = body.animationPrompt?.trim();
     if (!animationPrompt) {
@@ -59,6 +61,7 @@ export async function POST(request: Request) {
       ),
       userPrompt: buildSpritesheetUserPrompt(animationPrompt, body.styleNotes),
       images,
+      model,
       aspectRatio: nearestAspectRatio(totalWidth, totalHeight),
       imageSize: "2K",
       temperature: 0.65,

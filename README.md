@@ -1,30 +1,33 @@
 # Spritesheeter
 
-Spritesheeter is a Next.js app for creating animation spritesheets with Gemini (Nano Banana Pro), iterating with targeted edit prompts and painted masks, then splitting frames and rendering GIF previews.
+Spritesheeter is a Next.js app for project-based spritesheet generation with Gemini, iterative revisions, and Cloudflare R2-backed asset storage.
 
 ## Features
 
-- Character source step:
-  - Upload a reference character image
-  - Or generate one with Gemini (`gemini-3-pro-image-preview`)
-  - Optional background removal with Gemini
-- Spritesheet generation step:
-  - Prompt-based animation generation from reference character
-  - Configurable rows, columns, frame width, frame height
-  - Strict output normalization to requested grid size
-- Edit step:
-  - Iterative edit prompts
-  - Optional mask painting to localize edits
-  - Undo via in-session version history
-- Export step:
-  - Split spritesheet into individual PNG frames with row/column-major ordering
-  - Render GIF preview via `ffmpeg-static`
+- Project homepage flow:
+  - `Start New Project`
+  - `Open Existing Project`
+- New project creation with project name + generated project ID
+- Cloudflare R2 persistence for:
+  - Reference images
+  - Spritesheet revisions
+  - GIF previews
+- Stage-by-stage workflow screens:
+  1. Character source
+  2. Project config
+  3. Generate spritesheet
+  4. Edit revisions
+  5. Split + GIF
+- Revision history navigation (previous/next)
+- Model selection per project config (default: `gemini-2.5-flash-image`)
+- Loading overlay animation during long-running operations
 
 ## Stack
 
 - Next.js 16 + React 19 + TypeScript
-- Gemini API via official `@google/genai` SDK (raw model calls)
-- `sharp` for image sizing/extraction
+- Gemini API via `@google/genai`
+- Cloudflare R2 via AWS S3-compatible SDK (`@aws-sdk/client-s3`)
+- `sharp` for image operations
 - `ffmpeg-static` for GIF generation
 
 ## Setup
@@ -47,7 +50,14 @@ pnpm approve-builds
 cp .env.example .env.local
 ```
 
-Set `GEMINI_API_KEY` in `.env.local`.
+Set values in `.env.local`:
+
+- `GEMINI_API_KEY`
+- `R2_ACCOUNT_ID`
+- `R2_BUCKET`
+- `R2_ACCESS_KEY_ID`
+- `R2_SECRET_ACCESS_KEY`
+- Optional: `R2_PUBLIC_BASE_URL` (if your bucket is public)
 
 3. Run development server:
 
@@ -59,6 +69,8 @@ pnpm dev
 
 ## API Routes
 
+Gemini/image pipeline:
+
 - `POST /api/gemini/character`
 - `POST /api/gemini/background-remove`
 - `POST /api/gemini/spritesheet`
@@ -66,9 +78,17 @@ pnpm dev
 - `POST /api/spritesheet/split`
 - `POST /api/spritesheet/gif`
 
+Project + R2 persistence:
+
+- `GET /api/projects`
+- `POST /api/projects`
+- `GET /api/projects/:projectId`
+- `PATCH /api/projects/:projectId`
+- `POST /api/projects/:projectId/reference`
+- `POST /api/projects/:projectId/revisions`
+- `POST /api/projects/:projectId/gif`
+
 ## Notes
 
-- The app uses direct Gemini model calls for image generation/edit workflows to keep full control over multimodal request payloads and mask-assisted editing prompts.
-- Generated assets are currently session-local (client state), not persisted to a database.
-- GIF rendering prefers `ffmpeg-static` but automatically falls back to system `ffmpeg` when the packaged binary is missing.
-- If you see `spawn ... ffmpeg ENOENT`, install `ffmpeg` on the host or set `FFMPEG_PATH` in `.env.local`.
+- If `R2_PUBLIC_BASE_URL` is not set, the app serves signed URLs for project assets.
+- If you see ffmpeg errors (`ENOENT`), install host `ffmpeg` or set `FFMPEG_PATH`.

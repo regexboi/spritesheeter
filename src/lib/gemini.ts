@@ -1,8 +1,9 @@
 import { GoogleGenAI, type Part } from "@google/genai";
 import { buildDataUrl } from "@/lib/image-utils";
+import { DEFAULT_GEMINI_IMAGE_MODEL as FALLBACK_GEMINI_IMAGE_MODEL } from "@/lib/image-models";
 
 export const DEFAULT_GEMINI_IMAGE_MODEL =
-  process.env.GEMINI_IMAGE_MODEL ?? "gemini-3-pro-image-preview";
+  process.env.GEMINI_IMAGE_MODEL ?? FALLBACK_GEMINI_IMAGE_MODEL;
 
 interface GenerateImageOptions {
   userPrompt: string;

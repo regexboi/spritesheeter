@@ -6,12 +6,14 @@ export const runtime = "nodejs";
 
 interface CharacterRequestBody {
   prompt?: string;
+  model?: string;
 }
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as CharacterRequestBody;
     const prompt = body.prompt?.trim();
+    const model = body.model?.trim();
 
     if (!prompt) {
       return NextResponse.json(
@@ -23,6 +25,7 @@ export async function POST(request: Request) {
     const result = await generateGeminiImage({
       systemPrompt: CHARACTER_GENERATION_SYSTEM_PROMPT,
       userPrompt: `Create a game-ready character image from this request:\n${prompt}`,
+      model,
       aspectRatio: "1:1",
       imageSize: "2K",
       temperature: 0.7,

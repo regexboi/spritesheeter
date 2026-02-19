@@ -7,12 +7,14 @@ export const runtime = "nodejs";
 
 interface BackgroundRemoveRequestBody {
   imageDataUrl?: string;
+  model?: string;
 }
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as BackgroundRemoveRequestBody;
     const imageDataUrl = body.imageDataUrl;
+    const model = body.model?.trim();
 
     if (!imageDataUrl) {
       return NextResponse.json(
@@ -26,6 +28,7 @@ export async function POST(request: Request) {
       userPrompt:
         "Remove the background from this character image and keep the subject unchanged.",
       images: [toGeminiImagePart(imageDataUrl)],
+      model,
       aspectRatio: "1:1",
       imageSize: "2K",
       temperature: 0.2,
